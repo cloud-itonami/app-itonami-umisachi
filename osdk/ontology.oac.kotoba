@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-umisachi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.umisachimurakumo.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-umisachi")
+  (:iri-base "https://itonami.cloud/ns/umisachi-murakumo#")
+
+  (class :umisachi-murakumo/BuildArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/artifactId :umisachi-murakumo/platformTarget :umisachi-murakumo/buildVersion :umisachi-murakumo/artifactSizeBytes :umisachi-murakumo/buildTimestamp :umisachi-murakumo/isSigned])
+    (:invariant "Every BuildArtifact must have exactly one DeploymentTarget link with a timestamp after its buildTimestamp.")
+    (:meaning "Tracks the full lineage of a build artifact from source commit through compilation to deployment."))
+
+  (class :umisachi-murakumo/DeploymentTarget
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/targetId :umisachi-murakumo/targetName :umisachi-murakumo/targetType :umisachi-murakumo/regionCode :umisachi-murakumo/isActive :umisachi-murakumo/lastDeployedAt])
+    (:invariant "A SocialGraphNode with isVerified=true must have been produced by at least one DataPipeline with outputFormat=datom.")
+    (:meaning "Ensures the social graph maintains referential integrity across nodes and edges produced by pipelines."))
+
+  (class :umisachi-murakumo/DataPipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/pipelineId :umisachi-murakumo/pipelineName :umisachi-murakumo/sourceFormat :umisachi-murakumo/outputFormat :umisachi-murakumo/runCount :umisachi-murakumo/lastRunAt])
+    (:invariant "A VendorPin with isLocked=true must not have its pinnedSha changed, and all MurakumoModules depending on it must reference the same sha.")
+    (:meaning "Guarantees that locked vendor pins cannot be modified and that all dependent modules resolve to the same SHA."))
+
+  (class :umisachi-murakumo/SocialGraphNode
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/nodeId :umisachi-murakumo/nodeType :umisachi-murakumo/displayName :umisachi-murakumo/connectionCount :umisachi-murakumo/isVerified])
+    (:invariant "A MurakumoModule with isEnabled=true must have all transitive VendorPin dependencies in a non-locked or matching state.")
+    (:meaning "Controls the lifecycle of Murakumo modules ensuring they are only enabled when all transitive dependencies are satisfied."))
+
+  (class :umisachi-murakumo/MurakumoModule
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/moduleId :umisachi-murakumo/moduleName :umisachi-murakumo/moduleNamespace :umisachi-murakumo/dependencyCount :umisachi-murakumo/lastModifiedAt :umisachi-murakumo/isEnabled])
+    (:invariant "Two executions of the same DataPipeline targeting the same SocialGraphNode must produce identical nodeId values.")
+    (:meaning "Ensures that repeated executions of a DataPipeline produce consistent SocialGraphNode outputs without duplication."))
+
+  (class :umisachi-murakumo/VendorPin
+    (:extends [:kotoba/Resource])
+    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
+    (:primary-key :umisachi-murakumo/entityId)
+    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/pinId :umisachi-murakumo/packageName :umisachi-murakumo/pinnedSha :umisachi-murakumo/vendorScope :umisachi-murakumo/pinTimestamp :umisachi-murakumo/isLocked])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A pinned dependency version recorded in PINS.json for reproducible builds across platforms."))
+
+  (relation :umisachi-murakumo/deployedToTarget
+    (:from :umisachi-murakumo/BuildArtifact)
+    (:to :umisachi-murakumo/DeploymentTarget)
+    (:foreign-key :umisachi-murakumo/entityId))
+
+  (relation :umisachi-murakumo/producesOutput
+    (:from :umisachi-murakumo/DataPipeline)
+    (:to :umisachi-murakumo/SocialGraphNode)
+    (:foreign-key :umisachi-murakumo/entityId))
+
+  (relation :umisachi-murakumo/dependsOnModule
+    (:from :umisachi-murakumo/MurakumoModule)
+    (:to :umisachi-murakumo/VendorPin)
+    (:foreign-key :umisachi-murakumo/entityId))
+
+  (relation :umisachi-murakumo/runsOnPipeline
+    (:from :umisachi-murakumo/SocialGraphNode)
+    (:to :umisachi-murakumo/DataPipeline)
+    (:foreign-key :umisachi-murakumo/entityId))
+
+  (relation :umisachi-murakumo/targetsEnvironment
+    (:from :umisachi-murakumo/MurakumoModule)
+    (:to :umisachi-murakumo/DeploymentTarget)
+    (:foreign-key :umisachi-murakumo/entityId))
+
+  (action :umisachi-murakumo/promote-build-artifact
+    (:target :umisachi-murakumo/BuildArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a build artifact to a signed, deployable state and links it to a deployment target."))
+
+  (action :umisachi-murakumo/register-deployment-target
+    (:target :umisachi-murakumo/DeploymentTarget)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new deployment target environment and validates its connectivity."))
+
+  (action :umisachi-murakumo/execute-data-pipeline
+    (:target :umisachi-murakumo/DataPipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers execution of a data pipeline method and records the run timestamp and output."))
+
+  (action :umisachi-murakumo/verify-social-graph-node
+    (:target :umisachi-murakumo/SocialGraphNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a social graph node as verified after identity resolution via DID."))
+
+  (action :umisachi-murakumo/lock-vendor-pin
+    (:target :umisachi-murakumo/VendorPin)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Locks a vendor pin to prevent automatic updates and enforces reproducible builds."))
+
+  (action :umisachi-murakumo/enable-murakumo-module
+    (:target :umisachi-murakumo/MurakumoModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a Murakumo module and validates its dependency graph before activation."))
+
+)
