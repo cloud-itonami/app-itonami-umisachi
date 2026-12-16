@@ -13,9 +13,11 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   BuildArtifact,
-  DataPipeline,
   DeploymentTarget,
+  RepositoryAnchor,
   MurakumoModule,
+  SekaiShushuDomain,
+  PipelineRun,
   SocialGraphNode,
   VendorPin,
 } from './ontology/objects.js';

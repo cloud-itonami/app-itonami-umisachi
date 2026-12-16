@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,145 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-umisachi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objBuildArtifact = defineObject({
-  apiName: "BuildArtifact",
-  displayName: "Build Artifact",
-  pluralDisplayName: "Build Artifacts",
-  description: "A compiled or packaged output produced by the Tauri or Gradle build pipeline for a specific platform target.",
+export const objVendorPin = defineObject({
+  apiName: "VendorPin",
+  displayName: "Vendor Pin",
+  pluralDisplayName: "Vendor Pins",
+  description: "A pinned dependency version locked in the vendor manifest for reproducible builds.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactId: str(),
-    platformTarget: str(),
-    buildVersion: str(),
+    packageName: str(),
+    pinnedVersion: str(),
+    isLocked: bool(),
+    lockedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objBuildArtifact = defineObject({
+  apiName: "BuildArtifact",
+  displayName: "Build Artifact",
+  pluralDisplayName: "Build Artifacts",
+  description: "A compiled output from the Tauri or Android build pipeline, tracked through promotion stages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactName: str(),
+    buildPlatform: str(),
     artifactSizeBytes: int(),
-    buildTimestamp: ts(),
-    isSigned: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPromoted: bool(),
+    promotedAt: ts(),
+    coverageRatio: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,47 +182,23 @@ export const objDeploymentTarget = defineObject({
   apiName: "DeploymentTarget",
   displayName: "Deployment Target",
   pluralDisplayName: "Deployment Targets",
-  description: "A runtime environment or device profile where Umisachi artifacts can be deployed.",
+  description: "A registered environment or device where build artifacts can be deployed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    targetId: str(),
     targetName: str(),
-    targetType: str(),
-    regionCode: str(),
+    targetEnvironment: str(),
+    registeredAt: ts(),
     isActive: bool(),
-    lastDeployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDataPipeline = defineObject({
-  apiName: "DataPipeline",
-  displayName: "Data Pipeline",
-  pluralDisplayName: "Data Pipelines",
-  description: "A ClojureScript or nbb pipeline definition used to ingest, transform, or emit data for the Umisachi graph.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pipelineId: str(),
-    pipelineName: str(),
-    sourceFormat: str(),
-    outputFormat: str(),
-    runCount: int(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,21 +208,51 @@ export const objSocialGraphNode = defineObject({
   apiName: "SocialGraphNode",
   displayName: "Social Graph Node",
   pluralDisplayName: "Social Graph Nodes",
-  description: "An entity node in the Umisachi social graph representing a user, group, or content object.",
+  description: "A node in the Umisachi social graph, verified through the datom_emit pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    nodeId: str(),
-    nodeType: str(),
-    displayName: str(),
+    nodeLabel: str(),
     connectionCount: int(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verifiedAt: ts(),
+    trustScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPipelineRun = defineObject({
+  apiName: "PipelineRun",
+  displayName: "Pipeline Run",
+  pluralDisplayName: "Pipeline Runs",
+  description: "A single execution of the Tatara data pipeline, tracking ingest, plan, and publish stages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    runId: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    status: str(),
+    datomsEmitted: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,65 +262,55 @@ export const objMurakumoModule = defineObject({
   apiName: "MurakumoModule",
   displayName: "Murakumo Module",
   pluralDisplayName: "Murakumo Modules",
-  description: "A ClojureScript module within the Umisachi source tree that provides a specific capability or service.",
+  description: "A feature module in the Umisachi app that can be enabled or disabled per deployment target.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    moduleId: str(),
     moduleName: str(),
-    moduleNamespace: str(),
-    dependencyCount: int(),
-    lastModifiedAt: ts(),
     isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    enabledAt: ts(),
+    dependencyCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objVendorPin = defineObject({
-  apiName: "VendorPin",
-  displayName: "Vendor Pin",
-  pluralDisplayName: "Vendor Pins",
-  description: "A pinned dependency version recorded in PINS.json for reproducible builds across platforms.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pinId: str(),
-    packageName: str(),
-    pinnedSha: str(),
-    vendorScope: str(),
-    pinTimestamp: ts(),
-    isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkDeployedToTarget = defineLink({
-  apiName: "deployedToTarget",
+export const linkVendorPinLocksBuildArtifact = defineLink({
+  apiName: "vendorPinLocksBuildArtifact",
   one: {
-    object: objBuildArtifact,
+    object: objVendorPin,
     metadata: {
-      apiName: "deployedArtifacts",
-      displayName: "deployedArtifacts",
-      pluralDisplayName: "deployedArtifacts",
+      apiName: "buildArtifacts",
+      displayName: "buildArtifacts",
+      pluralDisplayName: "buildArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeploymentTarget,
+    object: objBuildArtifact,
+    metadata: {
+      apiName: "lockingVendorPin",
+      displayName: "lockingVendorPin",
+      pluralDisplayName: "lockingVendorPin",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBuildArtifactDeployedToTarget = defineLink({
+  apiName: "buildArtifactDeployedToTarget",
+  one: {
+    object: objBuildArtifact,
     metadata: {
       apiName: "deploymentTargets",
       displayName: "deploymentTargets",
@@ -249,112 +318,163 @@ export const linkDeployedToTarget = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objDeploymentTarget,
+    metadata: {
+      apiName: "deployedBuildArtifact",
+      displayName: "deployedBuildArtifact",
+      pluralDisplayName: "deployedBuildArtifact",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProducesOutput = defineLink({
-  apiName: "producesOutput",
+export const linkPipelineRunProducesArtifact = defineLink({
+  apiName: "pipelineRunProducesArtifact",
   one: {
-    object: objDataPipeline,
+    object: objPipelineRun,
     metadata: {
-      apiName: "outputNodes",
-      displayName: "outputNodes",
-      pluralDisplayName: "outputNodes",
+      apiName: "producedArtifacts",
+      displayName: "producedArtifacts",
+      pluralDisplayName: "producedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSocialGraphNode,
+    object: objBuildArtifact,
     metadata: {
-      apiName: "producingPipelines",
-      displayName: "producingPipelines",
-      pluralDisplayName: "producingPipelines",
+      apiName: "producingPipelineRun",
+      displayName: "producingPipelineRun",
+      pluralDisplayName: "producingPipelineRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDependsOnModule = defineLink({
-  apiName: "dependsOnModule",
-  one: {
-    object: objMurakumoModule,
-    metadata: {
-      apiName: "vendorPins",
-      displayName: "vendorPins",
-      pluralDisplayName: "vendorPins",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVendorPin,
-    metadata: {
-      apiName: "dependentModules",
-      displayName: "dependentModules",
-      pluralDisplayName: "dependentModules",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRunsOnPipeline = defineLink({
-  apiName: "runsOnPipeline",
+export const linkSocialGraphNodeVerifiedByPipeline = defineLink({
+  apiName: "socialGraphNodeVerifiedByPipeline",
   one: {
     object: objSocialGraphNode,
     metadata: {
-      apiName: "relatedPipelines",
-      displayName: "relatedPipelines",
-      pluralDisplayName: "relatedPipelines",
+      apiName: "verifyingPipelineRuns",
+      displayName: "verifyingPipelineRuns",
+      pluralDisplayName: "verifyingPipelineRuns",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDataPipeline,
+    object: objPipelineRun,
     metadata: {
-      apiName: "graphNodes",
-      displayName: "graphNodes",
-      pluralDisplayName: "graphNodes",
+      apiName: "verifiedSocialGraphNode",
+      displayName: "verifiedSocialGraphNode",
+      pluralDisplayName: "verifiedSocialGraphNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTargetsEnvironment = defineLink({
-  apiName: "targetsEnvironment",
+export const linkMurakumoModuleEnabledOnTarget = defineLink({
+  apiName: "murakumoModuleEnabledOnTarget",
   one: {
     object: objMurakumoModule,
     metadata: {
-      apiName: "targetEnvironments",
-      displayName: "targetEnvironments",
-      pluralDisplayName: "targetEnvironments",
+      apiName: "enabledOnTargets",
+      displayName: "enabledOnTargets",
+      pluralDisplayName: "enabledOnTargets",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDeploymentTarget,
     metadata: {
-      apiName: "supportingModules",
-      displayName: "supportingModules",
-      pluralDisplayName: "supportingModules",
+      apiName: "hostingMurakumoModule",
+      displayName: "hostingMurakumoModule",
+      pluralDisplayName: "hostingMurakumoModule",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "umisachiShipyardOpsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "umisachiShipyardOpsGovernedRecords",
+      displayName: "umisachiShipyardOpsGovernedRecords",
+      pluralDisplayName: "umisachiShipyardOpsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVendorPin,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "umisachiShipyardOpsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "umisachiShipyardOpsDomainItems",
+      displayName: "umisachiShipyardOpsDomainItems",
+      pluralDisplayName: "umisachiShipyardOpsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVendorPin,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionLockVendorPin = defineCreateObjectAction({
+  objectType: objVendorPin,
+  apiName: "lock-vendor-pin",
+  displayName: "Lock Vendor Pin",
+  description: "Locks a vendor pin against version drift, computing and storing the validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    packageName: reqStr(),
+    pinnedVersion: reqStr(),
+    isLocked: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionPromoteBuildArtifact = defineCreateObjectAction({
   objectType: objBuildArtifact,
   apiName: "promote-build-artifact",
   displayName: "Promote Build Artifact",
-  description: "Promotes a build artifact to a signed, deployable state and links it to a deployment target.",
+  description: "Promotes a build artifact to a release channel, recording the promotion timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactId: reqStr(),
-    platformTarget: reqStr(),
-    buildVersion: reqStr(),
+    artifactName: reqStr(),
+    buildPlatform: reqStr(),
+    artifactSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -367,32 +487,13 @@ export const actionRegisterDeploymentTarget = defineCreateObjectAction({
   objectType: objDeploymentTarget,
   apiName: "register-deployment-target",
   displayName: "Register Deployment Target",
-  description: "Registers a new deployment target environment and validates its connectivity.",
+  description: "Registers a new deployment target with environment tier and egress policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    targetId: reqStr(),
     targetName: reqStr(),
-    targetType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExecuteDataPipeline = defineCreateObjectAction({
-  objectType: objDataPipeline,
-  apiName: "execute-data-pipeline",
-  displayName: "Execute Data Pipeline",
-  description: "Triggers execution of a data pipeline method and records the run timestamp and output.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    pipelineId: reqStr(),
-    pipelineName: reqStr(),
-    sourceFormat: reqStr(),
+    targetEnvironment: reqStr(),
+    registeredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -405,32 +506,13 @@ export const actionVerifySocialGraphNode = defineCreateObjectAction({
   objectType: objSocialGraphNode,
   apiName: "verify-social-graph-node",
   displayName: "Verify Social Graph Node",
-  description: "Marks a social graph node as verified after identity resolution via DID.",
+  description: "Triggers verification of a social graph node through the datom_emit pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    nodeId: reqStr(),
-    nodeType: reqStr(),
-    displayName: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLockVendorPin = defineCreateObjectAction({
-  objectType: objVendorPin,
-  apiName: "lock-vendor-pin",
-  displayName: "Lock Vendor Pin",
-  description: "Locks a vendor pin to prevent automatic updates and enforces reproducible builds.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    pinId: reqStr(),
-    packageName: reqStr(),
-    pinnedSha: reqStr(),
+    nodeLabel: reqStr(),
+    connectionCount: reqInt(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -443,13 +525,32 @@ export const actionEnableMurakumoModule = defineCreateObjectAction({
   objectType: objMurakumoModule,
   apiName: "enable-murakumo-module",
   displayName: "Enable Murakumo Module",
-  description: "Enables a Murakumo module and validates its dependency graph before activation.",
+  description: "Enables a Murakumo feature module and records the activation timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    moduleId: reqStr(),
     moduleName: reqStr(),
-    moduleNamespace: reqStr(),
+    isEnabled: reqBool(),
+    enabledAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExecuteDataPipeline = defineCreateObjectAction({
+  objectType: objPipelineRun,
+  apiName: "execute-data-pipeline",
+  displayName: "Execute Data Pipeline",
+  description: "Initiates a Tatara pipeline run in validate-and-execute mode.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    runId: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { BuildArtifact } from './BuildArtifact.js';
 import type { SocialGraphNode } from './SocialGraphNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -15,34 +16,54 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DataPipeline {
+export namespace PipelineRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
+    | 'datomsEmitted'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRunAt'
-    | 'outputFormat'
-    | 'pipelineId'
-    | 'pipelineName'
-    | 'runCount'
-    | 'sourceFormat'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runId'
+    | 'startedAt'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly graphNodes: $SingleLinkAccessor<SocialGraphNode>;
-    readonly outputNodes: SocialGraphNode.ObjectSet;
+    readonly producedArtifacts: BuildArtifact.ObjectSet;
+    readonly verifiedSocialGraphNode: $SingleLinkAccessor<SocialGraphNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DatomsEmitted'
+     */
+    readonly datomsEmitted: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -70,39 +91,33 @@ export namespace DataPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputFormat'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly outputFormat: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineId'
+     *   display name: 'RunId'
      */
-    readonly pipelineId: $PropType['string'] | undefined;
+    readonly runId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineName'
+     *   display name: 'StartedAt'
      */
-    readonly pipelineName: $PropType['string'] | undefined;
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunCount'
+     *   display name: 'Status'
      */
-    readonly runCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceFormat'
-     */
-    readonly sourceFormat: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,35 +133,35 @@ export namespace DataPipeline {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DataPipeline, DataPipeline.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<PipelineRun, PipelineRun.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DataPipeline.Props = keyof DataPipeline.Props,
-  > = $Osdk.Instance<DataPipeline, OPTIONS, K>;
+    K extends keyof PipelineRun.Props = keyof PipelineRun.Props,
+  > = $Osdk.Instance<PipelineRun, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DataPipeline.Props = keyof DataPipeline.Props,
+    K extends keyof PipelineRun.Props = keyof PipelineRun.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DataPipeline extends $ObjectTypeDefinition {
+export interface PipelineRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DataPipeline';
+  apiName: 'PipelineRun';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DataPipeline.ObjectSet;
-    props: DataPipeline.Props;
-    linksType: DataPipeline.Links;
-    strictProps: DataPipeline.StrictProps;
+    objectSet: PipelineRun.ObjectSet;
+    props: PipelineRun.Props;
+    linksType: PipelineRun.Links;
+    strictProps: PipelineRun.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'DataPipeline';
-    description: 'A ClojureScript or nbb pipeline definition used to ingest, transform, or emit data for the Umisachi graph.';
-    displayName: 'Data Pipeline';
+    apiName: 'PipelineRun';
+    description: 'A single execution of the Tatara data pipeline, tracking ingest, plan, and publish stages.';
+    displayName: 'Pipeline Run';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -154,14 +169,14 @@ export interface DataPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      graphNodes: $ObjectMetadata.Link<SocialGraphNode, false>;
-      outputNodes: $ObjectMetadata.Link<SocialGraphNode, true>;
+      producedArtifacts: $ObjectMetadata.Link<BuildArtifact, true>;
+      verifiedSocialGraphNode: $ObjectMetadata.Link<SocialGraphNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +185,27 @@ export interface DataPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DatomsEmitted'
+       */
+      datomsEmitted: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,39 +233,33 @@ export interface DataPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputFormat'
+       *   display name: 'RepositoryAnchorId'
        */
-      outputFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineId'
+       *   display name: 'RunId'
        */
-      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
+      runId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineName'
+       *   display name: 'StartedAt'
        */
-      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunCount'
+       *   display name: 'Status'
        */
-      runCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceFormat'
-       */
-      sourceFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +273,7 @@ export interface DataPipeline extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DataPipeline';
+    rid: 'ri.PipelineRun';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -254,13 +281,13 @@ export interface DataPipeline extends $ObjectTypeDefinition {
   };
 }
 
-export const DataPipeline = {
+export const PipelineRun = {
   type: 'object',
-  apiName: 'DataPipeline',
+  apiName: 'PipelineRun',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DataPipeline',
+    rid: 'ri.PipelineRun',
   },
-} satisfies DataPipeline & { internalDoNotUseMetadata: { rid: string } } as DataPipeline;
+} satisfies PipelineRun & { internalDoNotUseMetadata: { rid: string } } as PipelineRun;

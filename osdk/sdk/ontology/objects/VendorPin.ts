@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MurakumoModule } from './MurakumoModule.js';
+import type { BuildArtifact } from './BuildArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +19,34 @@ import type {
 
 export namespace VendorPin {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isLocked'
+    | 'lockedAt'
+    | 'ontologyVerificationState'
     | 'packageName'
-    | 'pinId'
-    | 'pinnedSha'
-    | 'pinTimestamp'
+    | 'pinnedVersion'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'vendorScope';
+    | 'validationDigest';
 
   export interface Links {
-    readonly dependentModules: $SingleLinkAccessor<MurakumoModule>;
+    readonly buildArtifacts: BuildArtifact.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,27 +86,33 @@ export namespace VendorPin {
     /**
      *   property status: active
      *
+     *   display name: 'LockedAt'
+     */
+    readonly lockedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PackageName'
      */
     readonly packageName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinId'
+     *   display name: 'PinnedVersion'
      */
-    readonly pinId: $PropType['string'] | undefined;
+    readonly pinnedVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinnedSha'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pinnedSha: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PinTimestamp'
-     */
-    readonly pinTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -108,12 +125,6 @@ export namespace VendorPin {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VendorScope'
-     */
-    readonly vendorScope: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +155,7 @@ export interface VendorPin extends $ObjectTypeDefinition {
     strictProps: VendorPin.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VendorPin';
-    description: 'A pinned dependency version recorded in PINS.json for reproducible builds across platforms.';
+    description: 'A pinned dependency version locked in the vendor manifest for reproducible builds.';
     displayName: 'Vendor Pin';
     icon: {
       type: 'blueprint';
@@ -153,18 +164,26 @@ export interface VendorPin extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dependentModules: $ObjectMetadata.Link<MurakumoModule, false>;
+      buildArtifacts: $ObjectMetadata.Link<BuildArtifact, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,27 +223,33 @@ export interface VendorPin extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LockedAt'
+       */
+      lockedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PackageName'
        */
       packageName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinId'
+       *   display name: 'PinnedVersion'
        */
-      pinId: $PropertyDef<'string', 'nullable', 'single'>;
+      pinnedVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinnedSha'
+       *   display name: 'RepositoryAnchorId'
        */
-      pinnedSha: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PinTimestamp'
-       */
-      pinTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,12 +262,6 @@ export interface VendorPin extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VendorScope'
-       */
-      vendorScope: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.VendorPin';
     status: 'ACTIVE';

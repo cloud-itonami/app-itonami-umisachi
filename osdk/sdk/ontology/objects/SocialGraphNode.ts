@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DataPipeline } from './DataPipeline.js';
+import type { PipelineRun } from './PipelineRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +17,33 @@ import type {
 
 export namespace SocialGraphNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'connectionCount'
     | 'createdAt'
-    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'nodeId'
-    | 'nodeType'
+    | 'nodeLabel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'trustScore'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly producingPipelines: $SingleLinkAccessor<DataPipeline>;
-    readonly relatedPipelines: DataPipeline.ObjectSet;
+    readonly verifyingPipelineRuns: PipelineRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +56,6 @@ export namespace SocialGraphNode {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DisplayName'
-     */
-    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +89,27 @@ export namespace SocialGraphNode {
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'NodeLabel'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly nodeLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustScore'
+     */
+    readonly trustScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -108,6 +122,12 @@ export namespace SocialGraphNode {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -138,7 +158,7 @@ export interface SocialGraphNode extends $ObjectTypeDefinition {
     strictProps: SocialGraphNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialGraphNode';
-    description: 'An entity node in the Umisachi social graph representing a user, group, or content object.';
+    description: 'A node in the Umisachi social graph, verified through the datom_emit pipeline.';
     displayName: 'Social Graph Node';
     icon: {
       type: 'blueprint';
@@ -147,19 +167,24 @@ export interface SocialGraphNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingPipelines: $ObjectMetadata.Link<DataPipeline, false>;
-      relatedPipelines: $ObjectMetadata.Link<DataPipeline, true>;
+      verifyingPipelineRuns: $ObjectMetadata.Link<PipelineRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +197,6 @@ export interface SocialGraphNode extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DisplayName'
-       */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,15 +230,27 @@ export interface SocialGraphNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'NodeLabel'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeType'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustScore'
+       */
+      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,6 +263,12 @@ export interface SocialGraphNode extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.SocialGraphNode';
     status: 'ACTIVE';

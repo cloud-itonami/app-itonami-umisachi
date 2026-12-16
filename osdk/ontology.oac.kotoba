@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.umisachimurakumo.ontology
+(ontology cloud.itonami.umisachishipyardops.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-umisachi")
-  (:iri-base "https://itonami.cloud/ns/umisachi-murakumo#")
+  (:iri-base "https://itonami.cloud/ns/umisachi-shipyard-ops#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :umisachi-murakumo/BuildArtifact
+  (class :umisachi-shipyard-ops/VendorPin
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/artifactId :umisachi-murakumo/platformTarget :umisachi-murakumo/buildVersion :umisachi-murakumo/artifactSizeBytes :umisachi-murakumo/buildTimestamp :umisachi-murakumo/isSigned])
-    (:invariant "Every BuildArtifact must have exactly one DeploymentTarget link with a timestamp after its buildTimestamp.")
-    (:meaning "Tracks the full lineage of a build artifact from source commit through compilation to deployment."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/packageName :umisachi-shipyard-ops/pinnedVersion :umisachi-shipyard-ops/isLocked :umisachi-shipyard-ops/lockedAt])
+    (:invariant "A VendorPin must have a non-empty validationDigest before isLocked can be set to true.")
+    (:meaning "Invariant enforcer for dependency pinning"))
 
-  (class :umisachi-murakumo/DeploymentTarget
+  (class :umisachi-shipyard-ops/BuildArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/targetId :umisachi-murakumo/targetName :umisachi-murakumo/targetType :umisachi-murakumo/regionCode :umisachi-murakumo/isActive :umisachi-murakumo/lastDeployedAt])
-    (:invariant "A SocialGraphNode with isVerified=true must have been produced by at least one DataPipeline with outputFormat=datom.")
-    (:meaning "Ensures the social graph maintains referential integrity across nodes and edges produced by pipelines."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/artifactName :umisachi-shipyard-ops/buildPlatform :umisachi-shipyard-ops/artifactSizeBytes :umisachi-shipyard-ops/isPromoted :umisachi-shipyard-ops/promotedAt :umisachi-shipyard-ops/coverageRatio])
+    (:invariant "A BuildArtifact cannot be promoted unless its coverageRatio exceeds 0.80 and isPromoted is false.")
+    (:meaning "Lifecycle gate for build artifacts"))
 
-  (class :umisachi-murakumo/DataPipeline
+  (class :umisachi-shipyard-ops/DeploymentTarget
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/pipelineId :umisachi-murakumo/pipelineName :umisachi-murakumo/sourceFormat :umisachi-murakumo/outputFormat :umisachi-murakumo/runCount :umisachi-murakumo/lastRunAt])
-    (:invariant "A VendorPin with isLocked=true must not have its pinnedSha changed, and all MurakumoModules depending on it must reference the same sha.")
-    (:meaning "Guarantees that locked vendor pins cannot be modified and that all dependent modules resolve to the same SHA."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/targetName :umisachi-shipyard-ops/targetEnvironment :umisachi-shipyard-ops/registeredAt :umisachi-shipyard-ops/isActive])
+    (:invariant "A DeploymentTarget with egressPermitted=false must reject any BuildArtifact link that originates from a production environment.")
+    (:meaning "Network boundary controller per ADR-2608130100"))
 
-  (class :umisachi-murakumo/SocialGraphNode
+  (class :umisachi-shipyard-ops/SocialGraphNode
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/nodeId :umisachi-murakumo/nodeType :umisachi-murakumo/displayName :umisachi-murakumo/connectionCount :umisachi-murakumo/isVerified])
-    (:invariant "A MurakumoModule with isEnabled=true must have all transitive VendorPin dependencies in a non-locked or matching state.")
-    (:meaning "Controls the lifecycle of Murakumo modules ensuring they are only enabled when all transitive dependencies are satisfied."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/nodeLabel :umisachi-shipyard-ops/connectionCount :umisachi-shipyard-ops/isVerified :umisachi-shipyard-ops/verifiedAt :umisachi-shipyard-ops/trustScore])
+    (:invariant "A SocialGraphNode cannot have isVerified=true unless its trustScore is at least 0.75.")
+    (:meaning "Trust scoring invariant for graph nodes"))
 
-  (class :umisachi-murakumo/MurakumoModule
+  (class :umisachi-shipyard-ops/PipelineRun
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/moduleId :umisachi-murakumo/moduleName :umisachi-murakumo/moduleNamespace :umisachi-murakumo/dependencyCount :umisachi-murakumo/lastModifiedAt :umisachi-murakumo/isEnabled])
-    (:invariant "Two executions of the same DataPipeline targeting the same SocialGraphNode must produce identical nodeId values.")
-    (:meaning "Ensures that repeated executions of a DataPipeline produce consistent SocialGraphNode outputs without duplication."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/runId :umisachi-shipyard-ops/startedAt :umisachi-shipyard-ops/completedAt :umisachi-shipyard-ops/status :umisachi-shipyard-ops/datomsEmitted])
+    (:invariant "A PipelineRun with executionMode='validate-only' must not have any datomsEmitted greater than zero.")
+    (:meaning "Execution mode admission control"))
 
-  (class :umisachi-murakumo/VendorPin
+  (class :umisachi-shipyard-ops/MurakumoModule
     (:extends [:kotoba/Resource])
-    (:implements [:umisachi-murakumo/DomainGovernedArtifact])
-    (:primary-key :umisachi-murakumo/entityId)
-    (:required [:umisachi-murakumo/entityId :umisachi-murakumo/pinId :umisachi-murakumo/packageName :umisachi-murakumo/pinnedSha :umisachi-murakumo/vendorScope :umisachi-murakumo/pinTimestamp :umisachi-murakumo/isLocked])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :umisachi-shipyard-ops/entityId)
+    (:required [:umisachi-shipyard-ops/entityId :umisachi-shipyard-ops/moduleName :umisachi-shipyard-ops/isEnabled :umisachi-shipyard-ops/enabledAt :umisachi-shipyard-ops/dependencyCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A pinned dependency version recorded in PINS.json for reproducible builds across platforms."))
+    (:meaning "A feature module in the Umisachi app that can be enabled or disabled per deployment target."))
 
-  (relation :umisachi-murakumo/deployedToTarget
-    (:from :umisachi-murakumo/BuildArtifact)
-    (:to :umisachi-murakumo/DeploymentTarget)
-    (:foreign-key :umisachi-murakumo/entityId))
+  (relation :umisachi-shipyard-ops/vendorPinLocksBuildArtifact
+    (:from :umisachi-shipyard-ops/VendorPin)
+    (:to :umisachi-shipyard-ops/BuildArtifact)
+    (:foreign-key :umisachi-shipyard-ops/entityId))
 
-  (relation :umisachi-murakumo/producesOutput
-    (:from :umisachi-murakumo/DataPipeline)
-    (:to :umisachi-murakumo/SocialGraphNode)
-    (:foreign-key :umisachi-murakumo/entityId))
+  (relation :umisachi-shipyard-ops/buildArtifactDeployedToTarget
+    (:from :umisachi-shipyard-ops/BuildArtifact)
+    (:to :umisachi-shipyard-ops/DeploymentTarget)
+    (:foreign-key :umisachi-shipyard-ops/entityId))
 
-  (relation :umisachi-murakumo/dependsOnModule
-    (:from :umisachi-murakumo/MurakumoModule)
-    (:to :umisachi-murakumo/VendorPin)
-    (:foreign-key :umisachi-murakumo/entityId))
+  (relation :umisachi-shipyard-ops/pipelineRunProducesArtifact
+    (:from :umisachi-shipyard-ops/PipelineRun)
+    (:to :umisachi-shipyard-ops/BuildArtifact)
+    (:foreign-key :umisachi-shipyard-ops/entityId))
 
-  (relation :umisachi-murakumo/runsOnPipeline
-    (:from :umisachi-murakumo/SocialGraphNode)
-    (:to :umisachi-murakumo/DataPipeline)
-    (:foreign-key :umisachi-murakumo/entityId))
+  (relation :umisachi-shipyard-ops/socialGraphNodeVerifiedByPipeline
+    (:from :umisachi-shipyard-ops/SocialGraphNode)
+    (:to :umisachi-shipyard-ops/PipelineRun)
+    (:foreign-key :umisachi-shipyard-ops/entityId))
 
-  (relation :umisachi-murakumo/targetsEnvironment
-    (:from :umisachi-murakumo/MurakumoModule)
-    (:to :umisachi-murakumo/DeploymentTarget)
-    (:foreign-key :umisachi-murakumo/entityId))
+  (relation :umisachi-shipyard-ops/murakumoModuleEnabledOnTarget
+    (:from :umisachi-shipyard-ops/MurakumoModule)
+    (:to :umisachi-shipyard-ops/DeploymentTarget)
+    (:foreign-key :umisachi-shipyard-ops/entityId))
 
-  (action :umisachi-murakumo/promote-build-artifact
-    (:target :umisachi-murakumo/BuildArtifact)
+  (cross-relation :umisachi-shipyard-ops/umisachiShipyardOpsToRepositoryAnchor
+    (:from :umisachi-shipyard-ops/VendorPin)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :umisachi-shipyard-ops/repositoryAnchorId))
+
+  (cross-relation :umisachi-shipyard-ops/umisachiShipyardOpsToCanonicalParent
+    (:from :umisachi-shipyard-ops/VendorPin)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :umisachi-shipyard-ops/canonicalTargetId))
+
+  (action :umisachi-shipyard-ops/lock-vendor-pin
+    (:target :umisachi-shipyard-ops/VendorPin)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Promotes a build artifact to a signed, deployable state and links it to a deployment target."))
+    (:meaning "Locks a vendor pin against version drift, computing and storing the validation digest."))
 
-  (action :umisachi-murakumo/register-deployment-target
-    (:target :umisachi-murakumo/DeploymentTarget)
+  (action :umisachi-shipyard-ops/promote-build-artifact
+    (:target :umisachi-shipyard-ops/BuildArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new deployment target environment and validates its connectivity."))
+    (:meaning "Promotes a build artifact to a release channel, recording the promotion timestamp."))
 
-  (action :umisachi-murakumo/execute-data-pipeline
-    (:target :umisachi-murakumo/DataPipeline)
+  (action :umisachi-shipyard-ops/register-deployment-target
+    (:target :umisachi-shipyard-ops/DeploymentTarget)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers execution of a data pipeline method and records the run timestamp and output."))
+    (:meaning "Registers a new deployment target with environment tier and egress policy."))
 
-  (action :umisachi-murakumo/verify-social-graph-node
-    (:target :umisachi-murakumo/SocialGraphNode)
+  (action :umisachi-shipyard-ops/verify-social-graph-node
+    (:target :umisachi-shipyard-ops/SocialGraphNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a social graph node as verified after identity resolution via DID."))
+    (:meaning "Triggers verification of a social graph node through the datom_emit pipeline."))
 
-  (action :umisachi-murakumo/lock-vendor-pin
-    (:target :umisachi-murakumo/VendorPin)
+  (action :umisachi-shipyard-ops/enable-murakumo-module
+    (:target :umisachi-shipyard-ops/MurakumoModule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Locks a vendor pin to prevent automatic updates and enforces reproducible builds."))
+    (:meaning "Enables a Murakumo feature module and records the activation timestamp."))
 
-  (action :umisachi-murakumo/enable-murakumo-module
-    (:target :umisachi-murakumo/MurakumoModule)
+  (action :umisachi-shipyard-ops/execute-data-pipeline
+    (:target :umisachi-shipyard-ops/PipelineRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enables a Murakumo module and validates its dependency graph before activation."))
+    (:meaning "Initiates a Tatara pipeline run in validate-and-execute mode."))
 
 )

@@ -18,26 +18,33 @@ import type {
 
 export namespace DeploymentTarget {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastDeployedAt'
-    | 'regionCode'
-    | 'targetId'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'targetEnvironment'
     | 'targetName'
-    | 'targetType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deploymentTargets: $SingleLinkAccessor<BuildArtifact>;
-    readonly supportingModules: $SingleLinkAccessor<MurakumoModule>;
+    readonly deployedBuildArtifact: $SingleLinkAccessor<BuildArtifact>;
+    readonly hostingMurakumoModule: $SingleLinkAccessor<MurakumoModule>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +84,33 @@ export namespace DeploymentTarget {
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegionCode'
+     *   display name: 'RegisteredAt'
      */
-    readonly regionCode: $PropType['string'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetEnvironment'
+     */
+    readonly targetEnvironment: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TargetName'
      */
     readonly targetName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetType'
-     */
-    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +153,7 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     strictProps: DeploymentTarget.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentTarget';
-    description: 'A runtime environment or device profile where Umisachi artifacts can be deployed.';
+    description: 'A registered environment or device where build artifacts can be deployed.';
     displayName: 'Deployment Target';
     icon: {
       type: 'blueprint';
@@ -155,19 +162,25 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deploymentTargets: $ObjectMetadata.Link<BuildArtifact, false>;
-      supportingModules: $ObjectMetadata.Link<MurakumoModule, false>;
+      deployedBuildArtifact: $ObjectMetadata.Link<BuildArtifact, false>;
+      hostingMurakumoModule: $ObjectMetadata.Link<MurakumoModule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +220,33 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegionCode'
+       *   display name: 'RegisteredAt'
        */
-      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetId'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetEnvironment'
+       */
+      targetEnvironment: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TargetName'
        */
       targetName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetType'
-       */
-      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

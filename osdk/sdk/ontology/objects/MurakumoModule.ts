@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VendorPin } from './VendorPin.js';
 import type { DeploymentTarget } from './DeploymentTarget.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,26 +17,32 @@ import type {
 
 export namespace MurakumoModule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dependencyCount'
     | 'egressPermitted'
+    | 'enabledAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEnabled'
-    | 'lastModifiedAt'
-    | 'moduleId'
     | 'moduleName'
-    | 'moduleNamespace'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetEnvironments: DeploymentTarget.ObjectSet;
-    readonly vendorPins: VendorPin.ObjectSet;
+    readonly enabledOnTargets: DeploymentTarget.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +61,12 @@ export namespace MurakumoModule {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnabledAt'
+     */
+    readonly enabledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +94,21 @@ export namespace MurakumoModule {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
-     */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ModuleId'
-     */
-    readonly moduleId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ModuleName'
      */
     readonly moduleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleNamespace'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly moduleNamespace: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +151,7 @@ export interface MurakumoModule extends $ObjectTypeDefinition {
     strictProps: MurakumoModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoModule';
-    description: 'A ClojureScript module within the Umisachi source tree that provides a specific capability or service.';
+    description: 'A feature module in the Umisachi app that can be enabled or disabled per deployment target.';
     displayName: 'Murakumo Module';
     icon: {
       type: 'blueprint';
@@ -155,19 +160,24 @@ export interface MurakumoModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetEnvironments: $ObjectMetadata.Link<DeploymentTarget, true>;
-      vendorPins: $ObjectMetadata.Link<VendorPin, true>;
+      enabledOnTargets: $ObjectMetadata.Link<DeploymentTarget, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +196,12 @@ export interface MurakumoModule extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnabledAt'
+       */
+      enabledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +229,21 @@ export interface MurakumoModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
-       */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ModuleId'
-       */
-      moduleId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ModuleName'
        */
       moduleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleNamespace'
+       *   display name: 'OntologyVerificationState'
        */
-      moduleNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
