@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySocialGraphNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     connectionCount: {
       displayName: 'ConnectionCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     createdAt: {
@@ -22,12 +28,6 @@ export namespace verifySocialGraphNode {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -56,20 +56,32 @@ export namespace verifySocialGraphNode {
     isVerified: {
       displayName: 'IsVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    nodeId: {
-      displayName: 'NodeId';
+    nodeLabel: {
+      displayName: 'NodeLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    nodeType: {
-      displayName: 'NodeType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    trustScore: {
+      displayName: 'TrustScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,17 +95,23 @@ export namespace verifySocialGraphNode {
       nullable: false;
       type: 'string';
     };
+    verifiedAt: {
+      displayName: 'VerifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Marks a social graph node as verified after identity resolution via DID.
+   * Triggers verification of a social graph node through the datom_emit pipeline.
    */
   export interface Params {
-    readonly connectionCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly connectionCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,21 +121,27 @@ export namespace verifySocialGraphNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly nodeId: ActionParam.PrimitiveType<'string'>;
+    readonly nodeLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly nodeType: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly trustScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a social graph node as verified after identity resolution via DID.
+     * Triggers verification of a social graph node through the datom_emit pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySocialGraphNode.Params,
@@ -132,29 +156,32 @@ export namespace verifySocialGraphNode {
 }
 
 /**
- * Marks a social graph node as verified after identity resolution via DID.
+ * Triggers verification of a social graph node through the datom_emit pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [connectionCount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} connectionCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} nodeType
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} nodeLabel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [trustScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifySocialGraphNode extends ActionDefinition<verifySocialGraphNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySocialGraphNode';
-    description: 'Marks a social graph node as verified after identity resolution via DID.';
+    description: 'Triggers verification of a social graph node through the datom_emit pipeline.';
     displayName: 'Verify Social Graph Node';
     modifiedEntities: {
       SocialGraphNode: {

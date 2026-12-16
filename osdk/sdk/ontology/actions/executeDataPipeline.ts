@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeDataPipeline {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    datomsEmitted: {
+      displayName: 'DatomsEmitted';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,40 +59,34 @@ export namespace executeDataPipeline {
       nullable: false;
       type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runId: {
+      displayName: 'RunId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    outputFormat: {
-      displayName: 'OutputFormat';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    pipelineId: {
-      displayName: 'PipelineId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    pipelineName: {
-      displayName: 'PipelineName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    runCount: {
-      displayName: 'RunCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    sourceFormat: {
-      displayName: 'SourceFormat';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,10 +104,16 @@ export namespace executeDataPipeline {
   };
 
   /**
-   * Triggers execution of a data pipeline method and records the run timestamp and output.
+   * Initiates a Tatara pipeline run in validate-and-execute mode.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly datomsEmitted?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +123,15 @@ export namespace executeDataPipeline {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly outputFormat?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pipelineId: ActionParam.PrimitiveType<'string'>;
+    readonly runId: ActionParam.PrimitiveType<'string'>;
 
-    readonly pipelineName: ActionParam.PrimitiveType<'string'>;
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly runCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly sourceFormat: ActionParam.PrimitiveType<'string'>;
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace executeDataPipeline {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers execution of a data pipeline method and records the run timestamp and output.
+     * Initiates a Tatara pipeline run in validate-and-execute mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeDataPipeline.Params,
@@ -140,33 +156,35 @@ export namespace executeDataPipeline {
 }
 
 /**
- * Triggers execution of a data pipeline method and records the run timestamp and output.
+ * Initiates a Tatara pipeline run in validate-and-execute mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [datomsEmitted]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"string">} [outputFormat]
- * @param {ActionParam.PrimitiveType<"string">} pipelineId
- * @param {ActionParam.PrimitiveType<"string">} pipelineName
- * @param {ActionParam.PrimitiveType<"integer">} [runCount]
- * @param {ActionParam.PrimitiveType<"string">} sourceFormat
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runId
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeDataPipeline extends ActionDefinition<executeDataPipeline.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeDataPipeline';
-    description: 'Triggers execution of a data pipeline method and records the run timestamp and output.';
+    description: 'Initiates a Tatara pipeline run in validate-and-execute mode.';
     displayName: 'Execute Data Pipeline';
     modifiedEntities: {
-      DataPipeline: {
+      PipelineRun: {
         created: true;
         modified: false;
       };

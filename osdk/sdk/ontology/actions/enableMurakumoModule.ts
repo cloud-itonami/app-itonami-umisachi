@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enableMurakumoModule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,6 +34,12 @@ export namespace enableMurakumoModule {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    enabledAt: {
+      displayName: 'EnabledAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -50,20 +62,8 @@ export namespace enableMurakumoModule {
     isEnabled: {
       displayName: 'IsEnabled';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastModifiedAt: {
-      displayName: 'LastModifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    moduleId: {
-      displayName: 'ModuleId';
-      multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
     moduleName: {
       displayName: 'ModuleName';
@@ -71,10 +71,16 @@ export namespace enableMurakumoModule {
       nullable: false;
       type: 'string';
     };
-    moduleNamespace: {
-      displayName: 'ModuleNamespace';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,14 +98,18 @@ export namespace enableMurakumoModule {
   };
 
   /**
-   * Enables a Murakumo module and validates its dependency graph before activation.
+   * Enables a Murakumo feature module and records the activation timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly dependencyCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly enabledAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -107,15 +117,13 @@ export namespace enableMurakumoModule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly moduleId: ActionParam.PrimitiveType<'string'>;
+    readonly isEnabled: ActionParam.PrimitiveType<'boolean'>;
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly moduleNamespace: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace enableMurakumoModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables a Murakumo module and validates its dependency graph before activation.
+     * Enables a Murakumo feature module and records the activation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enableMurakumoModule.Params,
@@ -140,30 +148,31 @@ export namespace enableMurakumoModule {
 }
 
 /**
- * Enables a Murakumo module and validates its dependency graph before activation.
+ * Enables a Murakumo feature module and records the activation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} [dependencyCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} enabledAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
- * @param {ActionParam.PrimitiveType<"string">} moduleId
+ * @param {ActionParam.PrimitiveType<"boolean">} isEnabled
  * @param {ActionParam.PrimitiveType<"string">} moduleName
- * @param {ActionParam.PrimitiveType<"string">} moduleNamespace
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enableMurakumoModule extends ActionDefinition<enableMurakumoModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enableMurakumoModule';
-    description: 'Enables a Murakumo module and validates its dependency graph before activation.';
+    description: 'Enables a Murakumo feature module and records the activation timestamp.';
     displayName: 'Enable Murakumo Module';
     modifiedEntities: {
       MurakumoModule: {

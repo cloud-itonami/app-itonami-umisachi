@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { VendorPin } from './VendorPin.js';
 import type { DeploymentTarget } from './DeploymentTarget.js';
+import type { PipelineRun } from './PipelineRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +19,36 @@ import type {
 
 export namespace BuildArtifact {
   export type PropertyKeys =
-    | 'artifactId'
+    | 'artifactName'
     | 'artifactSizeBytes'
-    | 'buildTimestamp'
-    | 'buildVersion'
+    | 'buildPlatform'
+    | 'canonicalTargetId'
+    | 'coverageRatio'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSigned'
-    | 'platformTarget'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployedArtifacts: DeploymentTarget.ObjectSet;
+    readonly deploymentTargets: DeploymentTarget.ObjectSet;
+    readonly lockingVendorPin: $SingleLinkAccessor<VendorPin>;
+    readonly producingPipelineRun: $SingleLinkAccessor<PipelineRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactName'
      */
-    readonly artifactId: $PropType['string'] | undefined;
+    readonly artifactName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +58,21 @@ export namespace BuildArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'BuildPlatform'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly buildPlatform: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildVersion: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageRatio'
+     */
+    readonly coverageRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +106,27 @@ export namespace BuildArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsSigned'
+     *   display name: 'IsPromoted'
      */
-    readonly isSigned: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlatformTarget'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platformTarget: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromotedAt'
+     */
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +169,7 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     strictProps: BuildArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildArtifact';
-    description: 'A compiled or packaged output produced by the Tauri or Gradle build pipeline for a specific platform target.';
+    description: 'A compiled output from the Tauri or Android build pipeline, tracked through promotion stages.';
     displayName: 'Build Artifact';
     icon: {
       type: 'blueprint';
@@ -153,13 +178,15 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployedArtifacts: $ObjectMetadata.Link<DeploymentTarget, true>;
+      deploymentTargets: $ObjectMetadata.Link<DeploymentTarget, true>;
+      lockingVendorPin: $ObjectMetadata.Link<VendorPin, false>;
+      producingPipelineRun: $ObjectMetadata.Link<PipelineRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +195,9 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactName'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +207,21 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'BuildPlatform'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      buildPlatform: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      buildVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageRatio'
+       */
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +255,27 @@ export interface BuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSigned'
+       *   display name: 'IsPromoted'
        */
-      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlatformTarget'
+       *   display name: 'OntologyVerificationState'
        */
-      platformTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromotedAt'
+       */
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace lockVendorPin {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -44,8 +50,20 @@ export namespace lockVendorPin {
     isLocked: {
       displayName: 'IsLocked';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
+    };
+    lockedAt: {
+      displayName: 'LockedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     packageName: {
       displayName: 'PackageName';
@@ -53,23 +71,17 @@ export namespace lockVendorPin {
       nullable: false;
       type: 'string';
     };
-    pinId: {
-      displayName: 'PinId';
+    pinnedVersion: {
+      displayName: 'PinnedVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    pinnedSha: {
-      displayName: 'PinnedSha';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    pinTimestamp: {
-      displayName: 'PinTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,18 +95,14 @@ export namespace lockVendorPin {
       nullable: false;
       type: 'string';
     };
-    vendorScope: {
-      displayName: 'VendorScope';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Locks a vendor pin to prevent automatic updates and enforces reproducible builds.
+   * Locks a vendor pin against version drift, computing and storing the validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -105,27 +113,27 @@ export namespace lockVendorPin {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLocked: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lockedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly packageName: ActionParam.PrimitiveType<'string'>;
 
-    readonly pinId: ActionParam.PrimitiveType<'string'>;
+    readonly pinnedVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly pinnedSha: ActionParam.PrimitiveType<'string'>;
-
-    readonly pinTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly vendorScope?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Locks a vendor pin to prevent automatic updates and enforces reproducible builds.
+     * Locks a vendor pin against version drift, computing and storing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: lockVendorPin.Params,
@@ -140,30 +148,31 @@ export namespace lockVendorPin {
 }
 
 /**
- * Locks a vendor pin to prevent automatic updates and enforces reproducible builds.
+ * Locks a vendor pin against version drift, computing and storing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
+ * @param {ActionParam.PrimitiveType<"boolean">} isLocked
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lockedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} packageName
- * @param {ActionParam.PrimitiveType<"string">} pinId
- * @param {ActionParam.PrimitiveType<"string">} pinnedSha
- * @param {ActionParam.PrimitiveType<"timestamp">} [pinTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} pinnedVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [vendorScope]
  */
 export interface lockVendorPin extends ActionDefinition<lockVendorPin.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'lockVendorPin';
-    description: 'Locks a vendor pin to prevent automatic updates and enforces reproducible builds.';
+    description: 'Locks a vendor pin against version drift, computing and storing the validation digest.';
     displayName: 'Lock Vendor Pin';
     modifiedEntities: {
       VendorPin: {
